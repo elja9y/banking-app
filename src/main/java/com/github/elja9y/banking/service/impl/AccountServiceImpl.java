@@ -2,6 +2,7 @@ package com.github.elja9y.banking.service.impl;
 
 import com.github.elja9y.banking.dto.AccountDto;
 import com.github.elja9y.banking.entity.Account;
+import com.github.elja9y.banking.exception.AccountException;
 import com.github.elja9y.banking.mapper.AccountMapper;
 import com.github.elja9y.banking.repository.AccountRepository;
 import com.github.elja9y.banking.service.AccountService;
@@ -90,6 +91,6 @@ public class AccountServiceImpl implements AccountService {
     private Account getAccountEntityById(Long id) {
         return accountRepository
                 .findById(id)
-                .orElseThrow(() -> new RuntimeException("Account does not exist"));
+                .orElseThrow(() -> new AccountException("Account does not exist"));
     }
 }
