@@ -1,18 +1,18 @@
 package com.github.elja9y.banking.controller;
 
-import com.github.elja9y.banking.dto.AccountDto;
+import com.github.elja9y.banking.dto.CreateAccountRequest;
+import com.github.elja9y.banking.dto.AccountResponse;
+import com.github.elja9y.banking.dto.AmountRequest;
+import com.github.elja9y.banking.dto.TransferFundRequest;
 import com.github.elja9y.banking.service.AccountService;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Map;
 
 @RestController
-@RequestMapping("api/accounts")
+@RequestMapping("/api/accounts")
 public class AccountController {
     private AccountService accountService;
 
@@ -21,33 +21,33 @@ public class AccountController {
     }
 
     @PostMapping
-    public ResponseEntity<AccountDto> addAccount(@RequestBody AccountDto accountDto){
-        return new ResponseEntity<>(accountService.createAccount(accountDto), HttpStatus.CREATED);
+    public ResponseEntity<AccountResponse> addAccount(@RequestBody CreateAccountRequest request){
+        return new ResponseEntity<AccountResponse>(accountService.createAccount(request), HttpStatus.CREATED);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<AccountDto> getAccountById(@PathVariable Long id){
+    public ResponseEntity<AccountResponse> getAccountById(@PathVariable Long id){
         return ResponseEntity.ok(accountService.getAccountById(id));
     }
 
     @PutMapping("/{id}/deposit")
-    public ResponseEntity<AccountDto> deposit(@PathVariable Long id,
-                                              @RequestBody Map<String, Double> request) {
+    public ResponseEntity<AccountResponse> deposit(@PathVariable Long id,
+                                                        @RequestBody AmountRequest request) {
 
-        AccountDto accountDto = accountService.deposit(id, request.get("amount"));
-        return ResponseEntity.ok(accountDto);
+        AccountResponse accountRequest = accountService.deposit(id, request.amount());
+        return ResponseEntity.ok(accountRequest);
     }
 
-    @PutMapping("{id}/withdraw")
-    public ResponseEntity<AccountDto> withdraw(@PathVariable Long id,
-                                               @RequestBody Map<String, Double> request){
+    @PutMapping("/{id}/withdraw")
+    public ResponseEntity<AccountResponse> withdraw(@PathVariable Long id,
+                                                         @RequestBody AmountRequest request){
 
-        AccountDto accountDto = accountService.withdraw(id, request.get("amount"));
-        return ResponseEntity.ok(accountDto);
+        AccountResponse accountRequest = accountService.withdraw(id, request.amount());
+        return ResponseEntity.ok(accountRequest);
     }
 
     @GetMapping
-    public ResponseEntity<List<AccountDto>> getAllAccounts(){
+    public ResponseEntity<List<AccountResponse>> getAllAccounts(){
         return ResponseEntity.ok(accountService.getAllAccounts());
     }
 
@@ -55,6 +55,13 @@ public class AccountController {
     public ResponseEntity<String> deleteAccount(@PathVariable Long id){
         accountService.deleteAccount(id);
         return ResponseEntity.ok("Account deleted successfully");
+    }
+
+    @PutMapping("/transfer")
+    public ResponseEntity<String> transferFunds(@RequestBody TransferFundRequest transferFundRequest){
+        accountService.transferFunds(transferFundRequest);
+
+        return ResponseEntity.ok("Transfer succeeded");
     }
 
 }

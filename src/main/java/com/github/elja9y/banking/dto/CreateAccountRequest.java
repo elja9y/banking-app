@@ -1,8 +1,5 @@
 package com.github.elja9y.banking.dto;
 
-import jakarta.persistence.Entity;
-import lombok.*;
-
 //@Data
 //@AllArgsConstructor
 //public class AccountDto {
@@ -11,4 +8,4 @@ import lombok.*;
 //    private double balance;
 //}
 
-public record AccountDto(Long id, String accountHolderName, double balance) {}
+public record CreateAccountRequest(String accountHolderName, double balance) {}

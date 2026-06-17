@@ -1,26 +1,25 @@
 package com.github.elja9y.banking.mapper;
 
-import com.github.elja9y.banking.dto.AccountDto;
+import com.github.elja9y.banking.dto.AccountResponse;
+import com.github.elja9y.banking.dto.CreateAccountRequest;
 import com.github.elja9y.banking.entity.Account;
 
-import java.util.Optional;
-
 public class AccountMapper {
-    public static Account mapToAccount(AccountDto accountDto) {
+    public static Account mapToAccount(CreateAccountRequest request) {
         Account account = new Account(
-                accountDto.id(),
-                accountDto.accountHolderName(),
-                accountDto.balance()
+                null,
+                request.accountHolderName(),
+                request.balance()
         );
         return account;
     }
-    public static AccountDto mapToAccountDto(Account account){
-        AccountDto accountDto = new AccountDto(
+    public static AccountResponse mapToAccountResponse(Account account){
+        AccountResponse accountRequest = new AccountResponse(
                 account.getId(),
                 account.getAccountHolderName(),
                 account.getBalance()
         );
-        return accountDto;
+        return accountRequest;
     }
 }
 

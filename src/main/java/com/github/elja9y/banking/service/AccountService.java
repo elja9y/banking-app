@@ -1,14 +1,17 @@
 package com.github.elja9y.banking.service;
 
-import com.github.elja9y.banking.dto.AccountDto;
+import com.github.elja9y.banking.dto.CreateAccountRequest;
+import com.github.elja9y.banking.dto.AccountResponse;
+import com.github.elja9y.banking.dto.TransferFundRequest;
 
 import java.util.List;
 
 public interface AccountService {
-    AccountDto createAccount(AccountDto account);
-    AccountDto getAccountById(Long id);
-    AccountDto deposit(Long id, double amount);
-    AccountDto withdraw(Long id, double amount);
-    List<AccountDto> getAllAccounts();
+    AccountResponse createAccount(CreateAccountRequest account);
+    AccountResponse getAccountById(Long id);
+    AccountResponse deposit(Long id, double amount);
+    AccountResponse withdraw(Long id, double amount);
+    List<AccountResponse> getAllAccounts();
     void deleteAccount(Long id);
+    void transferFunds(TransferFundRequest transferFundRequest);
 }
