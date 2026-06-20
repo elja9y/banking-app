@@ -1,9 +1,7 @@
 package com.github.elja9y.banking.controller;
 
-import com.github.elja9y.banking.dto.CreateAccountRequest;
-import com.github.elja9y.banking.dto.AccountResponse;
-import com.github.elja9y.banking.dto.AmountRequest;
-import com.github.elja9y.banking.dto.TransferFundRequest;
+import com.github.elja9y.banking.dto.*;
+import com.github.elja9y.banking.entity.Transaction;
 import com.github.elja9y.banking.service.AccountService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -62,6 +60,13 @@ public class AccountController {
         accountService.transferFunds(transferFundRequest);
 
         return ResponseEntity.ok("Transfer succeeded");
+    }
+
+    @GetMapping("/{id}/transactions")
+    public ResponseEntity<List<TransactionLogResponse>> getAccountTransactions(@PathVariable Long id) {
+        List<TransactionLogResponse> transactions = accountService.getAccountTransactions(id);
+
+        return ResponseEntity.ok(transactions);
     }
 
 }

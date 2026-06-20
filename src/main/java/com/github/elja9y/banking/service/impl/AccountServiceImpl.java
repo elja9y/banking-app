@@ -2,23 +2,37 @@ package com.github.elja9y.banking.service.impl;
 
 import com.github.elja9y.banking.dto.CreateAccountRequest;
 import com.github.elja9y.banking.dto.AccountResponse;
+import com.github.elja9y.banking.dto.TransactionLogResponse;
 import com.github.elja9y.banking.dto.TransferFundRequest;
 import com.github.elja9y.banking.entity.Account;
+import com.github.elja9y.banking.entity.Transaction;
 import com.github.elja9y.banking.exception.AccountException;
 import com.github.elja9y.banking.mapper.AccountMapper;
+import com.github.elja9y.banking.mapper.TransactionMapper;
 import com.github.elja9y.banking.repository.AccountRepository;
+import com.github.elja9y.banking.repository.TransactionRepository;
 import com.github.elja9y.banking.service.AccountService;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
 public class AccountServiceImpl implements AccountService {
     private AccountRepository accountRepository;
+    private TransactionRepository transactionRepository;
 
-    public AccountServiceImpl(AccountRepository accountRepository){
+    private static final String TRANSACTION_TYPE_DEPOSITE = "DEPOSITE";
+    private static final String TRANSACTION_TYPE_WITHDRAW = "WITHDRAW";
+    private static final String TRANSACTION_TYPE_TRANSFER = "TRANSFER";
+
+
+
+    public AccountServiceImpl(AccountRepository accountRepository,
+                              TransactionRepository transactionRepository){
         this.accountRepository = accountRepository;
+        this.transactionRepository = transactionRepository;
     }
 
     @Override
@@ -42,6 +56,14 @@ public class AccountServiceImpl implements AccountService {
 
         Account savedAccount = accountRepository.save(account);
 
+        Transaction transaction = new Transaction();
+        transaction.setAccountId(id);
+        transaction.setAmount(amount);
+        transaction.setTransactionType(TRANSACTION_TYPE_DEPOSITE);
+        transaction.setTimestamp(LocalDateTime.now());
+
+        transactionRepository.save(transaction);
+
         return AccountMapper.mapToAccountResponse(savedAccount);
     }
 
@@ -55,6 +77,14 @@ public class AccountServiceImpl implements AccountService {
         account.setBalance(account.getBalance() - amount);
 
         Account savedAccount = accountRepository.save(account);
+
+        Transaction transaction = new Transaction();
+        transaction.setAccountId(id);
+        transaction.setAmount(amount);
+        transaction.setTransactionType(TRANSACTION_TYPE_WITHDRAW);
+        transaction.setTimestamp(LocalDateTime.now());
+
+        transactionRepository.save(transaction);
 
         return AccountMapper.mapToAccountResponse(savedAccount);
     }
@@ -100,7 +130,30 @@ public class AccountServiceImpl implements AccountService {
 
         accountRepository.save(fromAccount);
         accountRepository.save(toAccount);
+
+        Transaction depositTransaction = new Transaction();
+        depositTransaction.setAccountId(transferFundRequest.fromAccountId());
+        depositTransaction.setAmount(transferFundRequest.amount());
+        depositTransaction.setTransactionType(TRANSACTION_TYPE_TRANSFER);
+        depositTransaction.setTimestamp(LocalDateTime.now());
+
+//        Transaction withdrawTransaction = new Transaction();
+//        withdrawTransaction.setAccountId(transferFundRequest.toAccountId());
+//        withdrawTransaction.setAmount(transferFundRequest.amount());
+//        withdrawTransaction.setTransactionType(TRANSACTION_TYPE_TRANSFER);
+//        withdrawTransaction.setTimestamp(LocalDateTime.now());
+
+        transactionRepository.save(depositTransaction);
+//        transactionRepository.save(withdrawTransaction);
     }
+
+    @Override
+    public List<TransactionLogResponse> getAccountTransactions(Long id) {
+        List<Transaction> transactionEntities = transactionRepository.findByAccountIdOrderByTimestampDesc(id);
+
+        return TransactionMapper.toAccountTransactionsResponse(transactionEntities);
+    }
+
 
     // helper used in multiple places
     private Account getAccountEntityById(Long id) {
